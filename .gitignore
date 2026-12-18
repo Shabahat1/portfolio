@@ -1,0 +1,48 @@
+# secrets and environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+id_rsa*
+id_ed25519*
+*.kdbx
+secrets/
+credentials*
+service-account*.json
+.aws/
+.ssh/
+# dependencies and builds
+node_modules/
+dist/
+build/
+.vercel/
+.next/
+# OS, editor, logs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
+npm-debug.log*
+# private documents and security-work artifacts
+*.pcap
+*.pcapng
+*.sqlite
+*.db
+private/
+confidential/
+client-reports/
+*.zip
+*.7z
+*.rar
+*.pdf
+*.jpeg
+*.jpg
+*.docx
+
+!public/portrait.jpg
+!public/syed-shabahat-hussain.pdf
