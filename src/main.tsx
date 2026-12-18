@@ -44,6 +44,10 @@ function Role({ reduced }: { reduced: boolean }) {
       n = p.roles[0].length,
       back = true
     function tick() {
+      if (document.hidden || document.getElementById('home')?.classList.contains('paused')) {
+        timer = window.setTimeout(tick, 550)
+        return
+      }
       n += back ? -1 : 1
       set(p.roles[i].slice(0, n))
       if (n === 0) {

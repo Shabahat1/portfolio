@@ -100,7 +100,8 @@ const icons = [ShieldCheck, Radar, Terminal, ScanLine, Globe, BrainCircuit]
 function tilt(e: PointerEvent<HTMLButtonElement>) {
   if (e.pointerType !== 'mouse' || matchMedia('(prefers-reduced-motion: reduce)').matches) return
   const el = e.currentTarget,
-    r = el.getBoundingClientRect()
+    // Measure the stable wrapper so the tilt cannot feed back into its own input.
+    r = el.parentElement!.getBoundingClientRect()
   const x = (e.clientX - r.x) / r.width - 0.5,
     y = (e.clientY - r.y) / r.height - 0.5
   el.style.transform = `perspective(850px) rotateX(${-y * 11}deg) rotateY(${x * 11}deg) translateZ(7px)`

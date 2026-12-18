@@ -30,7 +30,9 @@ npm run build
 npm run preview
 ```
 
-The stack includes Vite, React, TypeScript, Tailwind CSS, Three.js, React Three Fiber, Drei, React Three Postprocessing, GSAP ScrollTrigger, Lenis and Lucide. Fontsource serves Space Grotesk and JetBrains Mono locally. The desktop scene is a separate lazy-loaded chunk.
+The stack includes Vite, React, TypeScript, Tailwind CSS, Three.js, React Three Fiber, Drei, React Three Postprocessing, GSAP ScrollTrigger, Lenis and Lucide. Fontsource serves Space Grotesk and JetBrains Mono locally. The desktop scene loads separately. The default uses native wheel scrolling, keeps type and the portrait at the browser’s display resolution and pauses WebGL once the hero leaves the screen. The navigation still scrolls smoothly unless reduced motion is enabled.
+
+To try Lenis wheel smoothing and GPU post-processing on capable desktops, set `VITE_CINEMATIC=true` in `.env` and restart Vite. These extra effects can reduce frame rates, especially on integrated graphics.
 
 ## Files and customization
 

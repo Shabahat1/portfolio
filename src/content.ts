@@ -129,10 +129,10 @@ export const projects = [
 export type Project = (typeof projects)[number]
 export const experience = [
   [
-    'Aug 2026 — Present',
-    'Software Engineering Intern',
+    'Aug 2026 — Dec 2026',
+    'CyberSecurity Intern',
     'Government software team',
-    'I contribute Python modules to an investigation support application and collaborate with the team on GitHub.',
+    'I conducted penetration tests and open-source intelligence (OSINT) research for the team.',
   ],
   [
     'Mar — Apr 2026',

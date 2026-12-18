@@ -12,7 +12,6 @@
   --cglow: #00d9ff;
   --vglow: #7c36ff;
   --mono: 'JetBrains Mono Variable', monospace;
-  --progress: 0;
   --header: 88px;
   color-scheme: dark;
 }
@@ -111,8 +110,8 @@ button {
   mask-image: linear-gradient(to bottom, transparent, black 50%, transparent);
 }
 .noise {
-  z-index: 80;
-  opacity: 0.029;
+  z-index: -1;
+  opacity: 0.024;
   background:
     repeating-linear-gradient(transparent 0 3px, #070b21 3px 4px),
     url("data:image/svg+xml,%3Csvg viewBox='0 0 170 170' xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.93' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' opacity='.7' d='M0 0h170v170H0z'/%3E%3C/svg%3E");
@@ -146,6 +145,7 @@ button {
   border: 1px solid var(--cyan);
   border-radius: 50%;
   box-shadow: 0 0 19px var(--cglow);
+  will-change: transform;
   transition: scale 0.2s;
 }
 .cursor.magnetic {
@@ -156,8 +156,7 @@ header {
   position: fixed;
   inset: 0 0 auto;
   z-index: 50;
-  background: color-mix(in srgb, var(--bg) 82%, transparent);
-  backdrop-filter: blur(18px);
+  background: color-mix(in srgb, var(--bg) 96%, transparent);
   border-bottom: 1px solid color-mix(in srgb, var(--border) 62%, transparent);
 }
 .bar {
@@ -168,9 +167,28 @@ header {
   bottom: -1px;
   height: 2px;
   width: 100%;
-  transform: scaleX(var(--progress));
+  transform: scaleX(0);
   transform-origin: left;
   background: linear-gradient(90deg, var(--cyan), var(--violet));
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.lenis) {
+    scroll-behavior: smooth;
+  }
+  @supports (animation-timeline: scroll()) {
+    .progress {
+      animation: reading-progress linear both;
+      animation-timeline: scroll(root);
+    }
+    @keyframes reading-progress {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+  }
 }
 .brand,
 .talk,
@@ -445,11 +463,11 @@ h1 span {
 .portrait:before {
   content: '';
   position: absolute;
-  inset: 7%;
   border-radius: 50%;
   background: linear-gradient(105deg, var(--cglow) 22%, var(--blue) 48%, var(--vglow) 78%);
-  filter: blur(65px);
-  opacity: 0.27;
+  mask-image: radial-gradient(closest-side, black 25%, transparent 100%);
+  opacity: 0.4;
+  inset: -12%;
 }
 .halo,
 .subject,
@@ -458,6 +476,12 @@ h1 span {
   inset: 0;
   width: 100%;
   height: 100%;
+}
+.halo {
+  will-change: transform;
+}
+#home.paused :is(.spin, .role i, .scroll i:before) {
+  animation-play-state: paused;
 }
 .spin {
   transform-origin: center;
@@ -473,6 +497,7 @@ h1 span {
   }
 }
 .subject {
+  will-change: transform;
   mask-image: linear-gradient(black 59%, #000e 68%, #0008 78%, transparent 93%);
   filter: drop-shadow(-3px 0px 4px #25dfff9c) drop-shadow(4px -1px 5px #a069ffbd);
 }
@@ -640,7 +665,6 @@ p + p {
 .glass {
   position: relative;
   background: linear-gradient(120deg, color-mix(in srgb, var(--panel) 96%, var(--blue)), var(--panel));
-  backdrop-filter: blur(10px);
   border: 1px solid var(--border);
   border-radius: 18px;
 }
@@ -828,13 +852,18 @@ p + p {
     transform 0.16s ease-out,
     border-color 0.2s;
 }
+.project:hover strong {
+  transform: translateZ(12px);
+}
+.project:hover span:first-child {
+  transform: translateZ(18px);
+}
 .project:hover {
   border-color: var(--cyan);
 }
 .project span:first-child {
   width: 100%;
   color: var(--cyan);
-  transform: translateZ(18px);
 }
 .project span:first-child svg + svg {
   color: var(--muted);
@@ -850,7 +879,6 @@ p + p {
 .project strong {
   font-size: clamp(22px, 1.84vw, 30px);
   overflow-wrap: anywhere;
-  transform: translateZ(12px);
 }
 .timeline {
   perspective: 950px;
@@ -950,8 +978,7 @@ dialog {
   overscroll-behavior: contain;
 }
 dialog::backdrop {
-  background: #010311be;
-  backdrop-filter: blur(9px);
+  background: #010311ea;
 }
 .panel {
   position: relative;

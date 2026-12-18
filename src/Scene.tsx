@@ -1,12 +1,34 @@
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Sparkles } from '@react-three/drei/core/Sparkles.js'
 import { Bloom, ChromaticAberration, EffectComposer } from '@react-three/postprocessing'
-import { useLayoutEffect, useMemo, useRef } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
-import { motion } from './motion'
+import { cinematic, motion } from './motion'
 
 const offset = new THREE.Vector2(0.00034, 0.00015)
 function Network({ light, full }: { light: boolean; full: boolean }) {
+  const invalidate = useThree((s) => s.invalidate)
+  const playing = useRef(false)
+  const elapsed = useRef(0)
+  useEffect(() => {
+    // Keep the last GPU frame behind the lower sections. Repaint for
+    // theme and resize changes, then resume only on return to the hero.
+    let visible = false
+    const update = () => {
+      playing.current = visible && !document.hidden
+      invalidate()
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      update()
+    })
+    observer.observe(document.getElementById('home')!)
+    document.addEventListener('visibilitychange', update)
+    return () => {
+      observer.disconnect()
+      document.removeEventListener('visibilitychange', update)
+    }
+  }, [invalidate])
   const root = useRef<THREE.Group>(null!)
   const nodes = useRef<THREE.InstancedMesh>(null!)
   const size = useThree((s) => s.viewport)
@@ -49,9 +71,11 @@ function Network({ light, full }: { light: boolean; full: boolean }) {
     nodes.current.instanceMatrix.needsUpdate = true
     if (nodes.current.instanceColor) nodes.current.instanceColor.needsUpdate = true
   }, [positions])
-  useFrame(({ camera, clock }, delta) => {
-    const t = clock.elapsedTime,
-      k = 1 - Math.exp(-delta * 4)
+  useFrame(({ camera }, delta) => {
+    if (playing.current) invalidate()
+    elapsed.current += Math.min(0.05, delta)
+    const t = elapsed.current,
+      k = playing.current && delta < 0.25 ? 1 - Math.exp(-delta * 4) : 1
     camera.position.x += (motion.x * 0.34 - camera.position.x) * k
     camera.position.y += (-motion.y * 0.25 - motion.travel * 0.6 - camera.position.y) * k
     camera.position.z += (7 - motion.travel * 3.4 - camera.position.z) * k
@@ -74,8 +98,8 @@ function Network({ light, full }: { light: boolean; full: boolean }) {
         <lineBasicMaterial transparent opacity={light ? 0.14 : 0.16} vertexColors />
       </lineSegments>
       <Sparkles
-        size={2.4}
-        count={full ? 330 : 100}
+        size={full ? 2.4 : 3.2}
+        count={full ? 330 : 165}
         color={colors[0]}
         speed={0.28}
         scale={[size.width * 1.3, size.height * 1.25, 3]}
@@ -86,6 +110,7 @@ function Network({ light, full }: { light: boolean; full: boolean }) {
 
 export default function Scene({ light }: { light: boolean }) {
   const full =
+    cinematic &&
     !light &&
     navigator.hardwareConcurrency >= 8 &&
     innerWidth >= 1150 &&
@@ -93,8 +118,9 @@ export default function Scene({ light }: { light: boolean }) {
   return (
     <Canvas
       camera={{ position: [0, 0, 7], fov: 54 }}
-      dpr={[1, full ? 1.45 : 1]}
-      gl={{ alpha: true, antialias: false, powerPreference: 'low-power' }}
+      frameloop="demand"
+      dpr={[0.75, full ? 1.25 : 1]}
+      gl={{ alpha: true, antialias: false, powerPreference: 'high-performance' }}
     >
       <Network light={light} full={full} />
       {full && (
